@@ -36,7 +36,7 @@
     "express": "4.22.3",
     "express-rate-limit": "7.5.0",
     "helmet": "8.0.0",
-    "ioredis": "5.4.2",
+    "ioredis": "6.2.0",
     "jsonwebtoken": "9.0.2",
     "nodemailer": "10.6.3",
     "pino": "9.6.0",
