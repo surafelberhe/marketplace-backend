@@ -1,0 +1,12 @@
+const express = require("express");
+const authenticate = require("../middleware/authenticate");
+const validate = require("../middleware/validate");
+const schemas = require("../validation/marketplace.schemas");
+const controller = require("../controllers/marketplace.controller");
+const router = express.Router();
+router.use(authenticate);
+router.get("/me", controller.getProfile);
+router.patch("/me", validate(schemas.profileSchema), controller.updateProfile);
+router.post("/me/seller-applications", validate(schemas.sellerApplicationSchema), controller.submitApplication);
+router.get("/me/seller-applications", controller.listMyApplications);
+module.exports = router;

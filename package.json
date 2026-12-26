@@ -1,0 +1,56 @@
+{
+  "name": "marketplace-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend foundation for a multi-vendor e-commerce marketplace",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage --runInBand",
+    "prisma:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "db:validate": "prisma validate",
+    "db:seed": "node prisma/seed/seed.js",
+    "admin:bootstrap": "node scripts/bootstrap-admin.js",
+    "orders:expire": "node scripts/expire-pending-orders.js",
+    "emails:process": "node scripts/process-email-outbox.js",
+    "emails:worker": "node scripts/run-email-worker.js",
+    "orders:worker": "node scripts/run-order-expiry-worker.js",
+    "payouts:process": "node scripts/process-payouts.js",
+    "payouts:worker": "node scripts/run-payout-worker.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "argon2": "0.41.1",
+    "cookie-parser": "1.4.7",
+    "cors": "2.8.5",
+    "dotenv": "16.4.7",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.0",
+    "helmet": "8.0.0",
+    "ioredis": "5.4.2",
+    "jsonwebtoken": "9.0.2",
+    "nodemailer": "10.6.3",
+    "pino": "9.6.0",
+    "pino-http": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "jest": "29.7.0",
+    "nodemon": "3.1.9",
+    "pino-pretty": "13.0.0",
+    "prisma": "6.19.0",
+    "supertest": "7.0.0"
+  },
+  "prisma": {
+    "seed": "node prisma/seed/seed.js"
+  }
+}

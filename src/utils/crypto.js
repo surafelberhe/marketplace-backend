@@ -1,0 +1,4 @@
+const { createHash, randomBytes } = require("node:crypto");
+function createOpaqueToken() { return randomBytes(48).toString("base64url"); }
+function hashToken(token) { return createHash("sha256").update(token).digest("hex"); }
+module.exports = { createOpaqueToken, hashToken };

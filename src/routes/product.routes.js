@@ -1,0 +1,30 @@
+const express = require("express");
+const { z } = require("zod");
+const authenticate = require("../middleware/authenticate");
+const authorize = require("../middleware/authorize");
+const requireActiveSeller = require("../middleware/require-active-seller");
+const validate = require("../middleware/validate");
+const schemas = require("../validation/product.schemas");
+const controller = require("../controllers/product.controller");
+const mediaController = require("../controllers/media.controller");
+const AppError = require("../utils/app-error");
+
+const router = express.Router();
+const uuidParam = (name) => (req, res, next) => {
+  const result = z.string().uuid().safeParse(req.params[name]);
+  if (!result.success) return next(new AppError(400, "INVALID_RESOURCE_ID", `${name} must be a valid UUID`));
+  return next();
+};
+const sellerAccess = [authenticate, authorize("SELLER"), requireActiveSeller];
+router.get("/categories", ...sellerAccess, controller.listCategories);
+router.get("/products", ...sellerAccess, validate(schemas.productQuerySchema, "query"), controller.listProducts);
+router.post("/products", ...sellerAccess, validate(schemas.productCreateSchema), controller.createProduct);
+router.get("/products/:productId", ...sellerAccess, uuidParam("productId"), controller.getProduct);
+router.post("/products/:productId/images", ...sellerAccess, uuidParam("productId"), express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "5mb" }), mediaController.uploadProductImage);
+router.delete("/products/:productId/images/:imageId", ...sellerAccess, uuidParam("productId"), uuidParam("imageId"), mediaController.deleteProductImage);
+router.patch("/products/:productId", ...sellerAccess, uuidParam("productId"), validate(schemas.productUpdateSchema), controller.updateProduct);
+router.delete("/products/:productId", ...sellerAccess, uuidParam("productId"), controller.archiveProduct);
+router.get("/products/:productId/inventory", ...sellerAccess, uuidParam("productId"), controller.getInventory);
+router.post("/products/:productId/inventory/adjustments", ...sellerAccess, uuidParam("productId"), validate(schemas.inventoryAdjustmentSchema), controller.adjustInventory);
+router.get("/products/:productId/inventory/movements", ...sellerAccess, uuidParam("productId"), validate(schemas.movementQuerySchema, "query"), controller.listInventoryMovements);
+module.exports = router;

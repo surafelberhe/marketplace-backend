@@ -1,0 +1,15 @@
+const express = require('express');
+const authenticate = require('../middleware/authenticate');
+const authorize = require('../middleware/authorize');
+const validate = require('../middleware/validate');
+const schemas = require('../validation/shipping.schemas');
+const c = require('../controllers/shipping.controller');
+const router = express.Router();
+router.use(authenticate, authorize('CUSTOMER'));
+router.get('/addresses', c.listAddresses);
+router.post('/addresses', validate(schemas.address), c.createAddress);
+router.patch('/addresses/:addressId', validate(schemas.idParams, 'params'), validate(schemas.patchAddress), c.updateAddress);
+router.delete('/addresses/:addressId', validate(schemas.idParams, 'params'), c.deleteAddress);
+router.post('/orders/:orderId/shipping-address', validate(schemas.orderParams, 'params'), validate(schemas.attachAddress), c.attachAddress);
+router.get('/orders/:orderId/shipments', validate(schemas.orderParams, 'params'), c.customerShipments);
+module.exports = router;

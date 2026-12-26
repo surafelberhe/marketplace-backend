@@ -1,0 +1,16 @@
+CREATE TYPE "SellerFulfillmentStatus" AS ENUM ('UNFULFILLED', 'PROCESSING', 'PARTIALLY_SHIPPED', 'SHIPPED', 'COMPLETED');
+CREATE TYPE "ShipmentStatus" AS ENUM ('CREATED', 'PACKED', 'SHIPPED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'DELIVERY_FAILED', 'RETURNED', 'CANCELLED');
+ALTER TABLE "customer_orders" ADD COLUMN "shipping_recipient_name" VARCHAR(200), ADD COLUMN "shipping_phone" VARCHAR(30), ADD COLUMN "shipping_address_line1" VARCHAR(255), ADD COLUMN "shipping_address_line2" VARCHAR(255), ADD COLUMN "shipping_city" VARCHAR(100), ADD COLUMN "shipping_region" VARCHAR(100), ADD COLUMN "shipping_postal_code" VARCHAR(30), ADD COLUMN "shipping_country" VARCHAR(100);
+ALTER TABLE "seller_orders" ADD COLUMN "fulfillment_status" "SellerFulfillmentStatus" NOT NULL DEFAULT 'UNFULFILLED';
+CREATE TABLE "customer_addresses" ("id" UUID NOT NULL, "user_id" UUID NOT NULL, "label" VARCHAR(80) NOT NULL, "recipient_name" VARCHAR(200) NOT NULL, "phone" VARCHAR(30) NOT NULL, "address_line1" VARCHAR(255) NOT NULL, "address_line2" VARCHAR(255), "city" VARCHAR(100) NOT NULL, "region" VARCHAR(100), "postal_code" VARCHAR(30), "country" VARCHAR(100) NOT NULL, "is_default" BOOLEAN NOT NULL DEFAULT false, "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updated_at" TIMESTAMPTZ(3) NOT NULL, CONSTRAINT "customer_addresses_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "customer_addresses_user_id_created_at_idx" ON "customer_addresses"("user_id", "created_at");
+CREATE UNIQUE INDEX "customer_addresses_one_default_per_user" ON "customer_addresses"("user_id") WHERE "is_default" = true;
+ALTER TABLE "customer_addresses" ADD CONSTRAINT "customer_addresses_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE TABLE "shipments" ("id" UUID NOT NULL, "seller_order_id" UUID NOT NULL, "status" "ShipmentStatus" NOT NULL DEFAULT 'CREATED', "carrier" VARCHAR(100) NOT NULL, "tracking_number" VARCHAR(180) NOT NULL, "tracking_url" VARCHAR(2048), "estimated_delivery" TIMESTAMPTZ(3), "shipped_at" TIMESTAMPTZ(3), "delivered_at" TIMESTAMPTZ(3), "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "updated_at" TIMESTAMPTZ(3) NOT NULL, CONSTRAINT "shipments_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "shipments_carrier_tracking_number_key" ON "shipments"("carrier", "tracking_number");
+CREATE INDEX "shipments_seller_order_id_created_at_idx" ON "shipments"("seller_order_id", "created_at");
+CREATE INDEX "shipments_status_updated_at_idx" ON "shipments"("status", "updated_at");
+ALTER TABLE "shipments" ADD CONSTRAINT "shipments_seller_order_id_fkey" FOREIGN KEY ("seller_order_id") REFERENCES "seller_orders"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+CREATE TABLE "shipment_events" ("id" UUID NOT NULL, "shipment_id" UUID NOT NULL, "status" "ShipmentStatus" NOT NULL, "description" VARCHAR(500), "location" VARCHAR(200), "occurred_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "created_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "shipment_events_pkey" PRIMARY KEY ("id"));
+CREATE INDEX "shipment_events_shipment_id_occurred_at_idx" ON "shipment_events"("shipment_id", "occurred_at");
+ALTER TABLE "shipment_events" ADD CONSTRAINT "shipment_events_shipment_id_fkey" FOREIGN KEY ("shipment_id") REFERENCES "shipments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

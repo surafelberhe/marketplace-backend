@@ -1,0 +1,13 @@
+const express=require('express');
+const authenticate=require('../middleware/authenticate');
+const authorize=require('../middleware/authorize');
+const validate=require('../middleware/validate');
+const schemas=require('../validation/finance.schemas');
+const controller=require('../controllers/finance.controller');
+const router=express.Router();
+router.use(authenticate,authorize('ADMIN'));
+router.get('/commission-rules',controller.commissionRules);
+router.post('/commission-rules',validate(schemas.commissionCreate),controller.createCommissionRule);
+router.get('/payout-requests',validate(schemas.payoutList,'query'),controller.adminPayouts);
+router.patch('/payout-requests/:payoutId/review',validate(schemas.payoutParams,'params'),validate(schemas.payoutReview),controller.reviewPayout);
+module.exports=router;

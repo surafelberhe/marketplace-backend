@@ -1,0 +1,17 @@
+const express = require('express');
+const authenticate = require('../middleware/authenticate');
+const authorize = require('../middleware/authorize');
+const requireActiveSeller = require('../middleware/require-active-seller');
+const validate = require('../middleware/validate');
+const s = require('../validation/shipping.schemas');
+const c = require('../controllers/shipping.controller');
+const router = express.Router();
+router.use(authenticate, authorize('SELLER'), requireActiveSeller);
+router.get('/carriers', c.listCarriers);
+router.get('/orders/:sellerOrderId/shipments', validate(s.sellerOrderParams, 'params'), c.sellerShipments);
+router.post('/orders/:sellerOrderId/shipments/book', validate(s.sellerOrderParams, 'params'), validate(s.bookCarrierShipment), c.bookCarrierShipment);
+router.post('/shipments/:shipmentId/reconcile', validate(s.shipmentParams, 'params'), c.reconcileCarrierBooking);
+router.post('/shipments/:shipmentId/sync', validate(s.shipmentParams, 'params'), c.syncCarrierTracking);
+router.post('/orders/:sellerOrderId/shipments', validate(s.sellerOrderParams, 'params'), validate(s.createShipment), c.createShipment);
+router.patch('/shipments/:shipmentId/status', validate(s.shipmentParams, 'params'), validate(s.shipmentStatus), c.updateShipment);
+module.exports = router;
